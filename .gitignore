@@ -1,0 +1,6 @@
+tests/out/
+sim_build/
+__pycache__/
+*.vcd
+*.fst
+results.xml
