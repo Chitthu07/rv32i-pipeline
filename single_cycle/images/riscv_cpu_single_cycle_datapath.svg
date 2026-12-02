@@ -1,0 +1,389 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1350" viewBox="0 0 1560 1350" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="ark" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker><marker id="arb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f6f9a"/></marker></defs>
+<rect width="1560" height="1350" fill="#fff"/>
+<text x="1540" y="30" font-size="19" fill="#111" text-anchor="end" font-weight="bold">Single-cycle RV32I datapath — riscv_cpu.sv</text>
+<text x="1540" y="50" font-size="11" fill="#555" text-anchor="end" font-weight="normal">drawn from datapath.sv / control_unit.sv / lsu.sv / rv_pkg.sv (signal names as in RTL)</text>
+<rect x="130" y="85" width="300" height="125" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<polyline points="145,105 180,105" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="190" y="109" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">datapath (32-bit unless noted)</text>
+<polyline points="145,128 180,128" fill="none" stroke="#1f6f9a" stroke-width="1.3"/>
+<text x="190" y="132" font-size="10.5" fill="#1f6f9a" text-anchor="start" font-weight="normal">control (fields of ctrl_t controls)</text>
+<rect x="145" y="145" width="35" height="12" fill="#fff" stroke="#d89a1e" stroke-width="1.6"/>
+<text x="190" y="155" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">added beyond textbook datapath</text>
+<rect x="145" y="168" width="35" height="12" fill="#eceff1" stroke="#111" stroke-width="1.2"/>
+<text x="190" y="178" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">memory (in riscv_cpu, outside datapath)</text>
+<circle cx="162" cy="197" r="3" fill="#111"/>
+<text x="190" y="201" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">junction  (crossing wires w/o dot don't connect)</text>
+<polygon points="40,400 62,408 62,462 40,470" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="43" y="420.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="43" y="455.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="32" y="392" font-size="9" fill="#555" text-anchor="start" font-weight="normal">pcsrc mux</text>
+<text x="64" y="448" font-size="8" fill="#111" text-anchor="start" font-weight="normal">pcmux1</text>
+<polygon points="100,400 122,408 122,462 100,470" fill="#fff" stroke="#d89a1e" stroke-width="1.6"/>
+<text x="103" y="420.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="103" y="455.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="95" y="392" font-size="9" fill="#555" text-anchor="start" font-weight="normal">jalr mux</text>
+<polyline points="62,435 88,435 88,418 100,418" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polyline points="122,437 160,437" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="126" y="431" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">pcnext</text>
+<rect x="160" y="405" width="25" height="65" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="164,405 172,415 180,405" fill="none" stroke="#111" stroke-width="1.2"/>
+<polyline points="172,380 172,405" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="172" y="375" font-size="10.5" fill="#111" text-anchor="middle" font-weight="normal">CLK</text>
+<polyline points="172,470 172,492" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="172" y="505" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal">reset (sync)</text>
+<text x="188" y="430" font-size="11" fill="#111" text-anchor="start" font-weight="normal">PC</text>
+<polyline points="185,437 260,437" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="220" cy="437" r="3" fill="#111"/>
+<rect x="260" y="395" width="120" height="110" fill="#eceff1" stroke="#111" stroke-width="1.6"/>
+<text x="268" y="441" font-size="11" fill="#111" text-anchor="start" font-weight="normal">A</text>
+<text x="372" y="441" font-size="11" fill="#111" text-anchor="end" font-weight="normal">RD</text>
+<text x="320" y="468" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">Instruction</text>
+<text x="320" y="484" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">Memory</text>
+<text x="320" y="518" font-size="8.5" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic">instr_mem (rom_mem), comb read</text>
+<text x="320" y="530" font-size="8.5" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic">A = PC[AW_INSTR+1:2]</text>
+<polyline points="380,437 440,437" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="386" y="430" font-size="11" fill="#111" text-anchor="start" font-weight="normal">Instr</text>
+<polyline points="440,105 440,870" fill="none" stroke="#111" stroke-width="2.2"/>
+<circle cx="440" cy="437" r="3" fill="#111"/>
+<circle cx="440" cy="105" r="3" fill="#111"/>
+<polyline points="440,105 500,105" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="101" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">6:0</text>
+<circle cx="440" cy="140" r="3" fill="#111"/>
+<polyline points="440,140 500,140" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="136" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">14:12</text>
+<circle cx="440" cy="175" r="3" fill="#111"/>
+<polyline points="440,175 500,175" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="171" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">30</text>
+<circle cx="440" cy="415" r="3" fill="#111"/>
+<polyline points="440,415 520,415" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="411" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">19:15</text>
+<circle cx="440" cy="450" r="3" fill="#111"/>
+<polyline points="440,450 520,450" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="446" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">24:20</text>
+<circle cx="440" cy="485" r="3" fill="#111"/>
+<polyline points="440,485 520,485" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="481" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">11:7</text>
+<circle cx="440" cy="630" r="3" fill="#111"/>
+<polyline points="440,630 500,630" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="626" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">31:7</text>
+<polyline points="220,437 220,685 820,685" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="220" cy="575" r="3" fill="#111"/>
+<polyline points="220,575 260,575" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polygon points="260,560 300,580 300,620 260,640 260,610 270,600 260,590" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="286" y="604" font-size="13" fill="#111" text-anchor="middle" font-weight="bold">+</text>
+<polyline points="245,625 260,625" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="240" y="629" font-size="11" fill="#111" text-anchor="end" font-weight="normal">4</text>
+<text x="260" y="553" font-size="9" fill="#555" text-anchor="start" font-weight="normal">pcadd4</text>
+<polyline points="300,600 330,600" fill="none" stroke="#111" stroke-width="1.3"/>
+<circle cx="330" cy="600" r="3" fill="#111"/>
+<text x="304" y="594" font-size="9" fill="#111" text-anchor="start" font-weight="normal">PCPlus4</text>
+<polyline points="330,600 330,545 15,545 15,418 40,418" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polyline points="330,600 330,900 1360,900 1360,510 1400,510" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1200" y="895" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">PCPlus4 (jal/jalr link)</text>
+<rect x="500" y="60" width="150" height="280" fill="#fff" stroke="#1f6f9a" stroke-width="1.8"/>
+<text x="505" y="109" font-size="11" fill="#111" text-anchor="start" font-weight="normal">op</text>
+<text x="505" y="144" font-size="11" fill="#111" text-anchor="start" font-weight="normal">funct3</text>
+<text x="505" y="179" font-size="11" fill="#111" text-anchor="start" font-weight="normal">funct7b5</text>
+<text x="575" y="215" font-size="15" fill="#1f6f9a" text-anchor="middle" font-weight="bold">control_unit</text>
+<text x="575" y="235" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">main decoder</text>
+<text x="575" y="249" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">+ alu decoder</text>
+<text x="575" y="263" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">+ branch unit</text>
+<text x="575" y="277" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">(pure comb,</text>
+<text x="575" y="291" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">outputs ctrl_t)</text>
+<text x="530" y="76" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">jalr</text>
+<text x="580" y="76" font-size="10" fill="#1f6f9a" text-anchor="middle" font-weight="normal">pcsrc</text>
+<text x="620" y="333" font-size="9.5" fill="#1f6f9a" text-anchor="middle" font-weight="normal">flags</text>
+<text x="656" y="82" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">resultsrc[1:0]</text>
+<text x="656" y="107" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">memwrite</text>
+<text x="656" y="132" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">aluctrl[3:0]</text>
+<text x="656" y="157" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">alusrc</text>
+<text x="656" y="182" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">immsrc[2:0]</text>
+<text x="656" y="207" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="normal">regwrite</text>
+<polyline points="530,60 530,40 111,40 111,406" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="580,60 580,25 51,25 51,406" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,85 1412,85 1412,427" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,110 1240,110 1240,750 1150,750 1150,731" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,135 860,135 860,404" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,160 776,160 776,475" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,185 700,185 700,578 640,578 640,596" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<polyline points="650,210 665,210 665,390" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<rect x="520" y="390" width="160" height="140" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<polygon points="552,390 560,400 568,390" fill="none" stroke="#111" stroke-width="1.2"/>
+<polyline points="560,368 560,390" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="560" y="363" font-size="10.5" fill="#111" text-anchor="middle" font-weight="normal">CLK</text>
+<text x="526" y="419" font-size="11" fill="#111" text-anchor="start" font-weight="normal">A1</text>
+<text x="526" y="454" font-size="11" fill="#111" text-anchor="start" font-weight="normal">A2</text>
+<text x="526" y="489" font-size="11" fill="#111" text-anchor="start" font-weight="normal">A3</text>
+<text x="526" y="514" font-size="11" fill="#111" text-anchor="start" font-weight="normal">WD3</text>
+<text x="674" y="404" font-size="9.5" fill="#111" text-anchor="end" font-weight="normal">WE3</text>
+<text x="674" y="419" font-size="11" fill="#111" text-anchor="end" font-weight="normal">RD1</text>
+<text x="674" y="491" font-size="11" fill="#111" text-anchor="end" font-weight="normal">RD2</text>
+<text x="605" y="495" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">Register</text>
+<text x="605" y="511" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">File (reg_mem)</text>
+<text x="600" y="545" font-size="8.5" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic">async read, x0 hardwired 0</text>
+<polyline points="680,415 830,415" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="790" y="409" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">SrcA</text>
+<polyline points="680,487 765,487" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="730" cy="487" r="3" fill="#111"/>
+<text x="686" y="481" font-size="9" fill="#111" text-anchor="start" font-weight="normal">rs2_data</text>
+<polygon points="765,470 787,478 787,532 765,540" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="768" y="490.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="768" y="525.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<polyline points="787,505 830,505" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="795" y="499" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">SrcB</text>
+<polyline points="730,487 730,575 1040,575 1040,620 1080,620" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="850" y="570" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">rs2_data (store_data)</text>
+<polygon points="500,605 660,595 660,665 500,655" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="580" y="635" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">imm_extend</text>
+<text x="580" y="650" font-size="9" fill="#555" text-anchor="middle" font-weight="normal">I / S / B / U / J</text>
+<polyline points="660,630 940,630 940,795 960,795" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="668" y="624" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">ImmExt</text>
+<circle cx="745" cy="630" r="3" fill="#111"/>
+<polyline points="745,630 745,522 765,522" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="800" cy="630" r="3" fill="#111"/>
+<polyline points="800,630 800,725 820,725" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polygon points="830,390 890,420 890,500 830,530 830,475 845,460 830,445" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="866" y="465" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">ALU</text>
+<polyline points="890,460 1080,460" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="960" cy="460" r="3" fill="#111"/>
+<text x="895" y="452" font-size="10" fill="#111" text-anchor="start" font-weight="normal">aluresult</text>
+<text x="895" y="478" font-size="8.5" fill="#555" text-anchor="start" font-weight="normal">(mem_addr)</text>
+<polyline points="890,430 920,430 920,355 620,355 620,342" fill="none" stroke="#1f6f9a" stroke-width="1.3" marker-end="url(#arb)"/>
+<text x="700" y="350" font-size="9.5" fill="#1f6f9a" text-anchor="start" font-weight="normal">flags {zero, carry, neg, overflow}</text>
+<polygon points="820,665 860,685 860,725 820,745 820,715 830,705 820,695" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="846" y="709" font-size="13" fill="#111" text-anchor="middle" font-weight="bold">+</text>
+<text x="560" y="700" font-size="9" fill="#555" text-anchor="start" font-weight="normal">pctarget adder (pc + imm) →</text>
+<polyline points="860,705 900,705" fill="none" stroke="#111" stroke-width="1.3"/>
+<circle cx="900" cy="705" r="3" fill="#111"/>
+<text x="864" y="699" font-size="9" fill="#111" text-anchor="start" font-weight="normal">pctarget</text>
+<polyline points="900,705 900,935 25,935 25,452 40,452" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="560" y="930" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">pctarget (branch / jal target)</text>
+<circle cx="900" cy="755" r="3" fill="#111"/>
+<polyline points="900,755 960,755" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polygon points="960,740 982,748 982,802 960,810" fill="#fff" stroke="#d89a1e" stroke-width="1.6"/>
+<text x="963" y="760.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="963" y="795.5" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="950" y="732" font-size="9" fill="#555" text-anchor="start" font-weight="normal">auipc/lui mux</text>
+<polyline points="440,850 971,850 971,807" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<circle cx="440" cy="850" r="3" fill="#111"/>
+<text x="446" y="846" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">Instr[5]  (1 = lui → ImmExt, 0 = auipc → pctarget)</text>
+<polyline points="982,775 1370,775 1370,545 1400,545" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1000" y="769" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">auipc</text>
+<rect x="1080" y="400" width="140" height="130" fill="#eceff1" stroke="#111" stroke-width="1.6"/>
+<polygon points="1142,400 1150,410 1158,400" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1086" y="464" font-size="11" fill="#111" text-anchor="start" font-weight="normal">A</text>
+<text x="1214" y="464" font-size="11" fill="#111" text-anchor="end" font-weight="normal">RD</text>
+<text x="1150" y="488" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">Data</text>
+<text x="1150" y="504" font-size="12" fill="#111" text-anchor="middle" font-weight="bold">Memory</text>
+<text x="1112" y="525" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal">WD</text>
+<text x="1190" y="525" font-size="9" fill="#111" text-anchor="middle" font-weight="normal">WE[3:0]</text>
+<text x="1150" y="545" font-size="8" fill="#111" text-anchor="start" font-weight="normal"></text>
+<polyline points="960,460 960,372 1340,372 1340,440 1400,440" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<polyline points="1150,380 1150,400" fill="none" stroke="#111" stroke-width="1.3"/>
+<text x="1150" y="395" font-size="8" fill="#111" text-anchor="start" font-weight="normal"></text>
+<text x="1165" y="392" font-size="10.5" fill="#111" text-anchor="start" font-weight="normal">CLK</text>
+<text x="1150" y="590" font-size="8" fill="#111" text-anchor="start" font-weight="normal"></text>
+<text x="985" y="366" font-size="8.5" fill="#555" text-anchor="start" font-weight="normal" font-style="italic">data_mem (ram_mem): sync byte-write, comb read</text>
+<text x="985" y="407" font-size="8" fill="#111" text-anchor="start" font-weight="normal"></text>
+<text x="1086" y="447" font-size="8" fill="#111" text-anchor="start" font-weight="normal"></text>
+<polyline points="1220,460 1265,460 1265,630 1221,630" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1226" y="454" font-size="9" fill="#111" text-anchor="start" font-weight="normal">read_data</text>
+<rect x="1080" y="600" width="140" height="130" fill="#fff" stroke="#d89a1e" stroke-width="1.8"/>
+<text x="1150" y="668" font-size="13" fill="#111" text-anchor="middle" font-weight="bold">LSU</text>
+<text x="1150" y="682" font-size="9" fill="#555" text-anchor="middle" font-weight="normal">lsu.sv</text>
+<text x="1086" y="624" font-size="8" fill="#111" text-anchor="start" font-weight="normal">store_data</text>
+<text x="1086" y="654" font-size="8" fill="#111" text-anchor="start" font-weight="normal">addr_lo</text>
+<text x="1086" y="694" font-size="8" fill="#111" text-anchor="start" font-weight="normal">funct3</text>
+<text x="1150" y="726" font-size="8" fill="#1f6f9a" text-anchor="middle" font-weight="normal">memwrite</text>
+<text x="1214" y="634" font-size="8" fill="#111" text-anchor="end" font-weight="normal">read_data</text>
+<text x="1214" y="694" font-size="8" fill="#111" text-anchor="end" font-weight="normal">load_data</text>
+<polyline points="1112,600 1112,531" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1116" y="575" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">write_data</text>
+<polyline points="1190,600 1190,531" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1194" y="560" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">byte_wen</text>
+<text x="1194" y="571" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">[3:0]</text>
+<circle cx="960" cy="650" r="3" fill="#111"/>
+<polyline points="960,460 960,960" fill="none" stroke="#111" stroke-width="1.3"/>
+<polyline points="960,650 1080,650" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="975" y="645" font-size="9" fill="#111" text-anchor="start" font-weight="normal">aluresult[1:0]</text>
+<circle cx="440" cy="870" r="3" fill="#111"/>
+<polyline points="440,870 1040,870 1040,690 1080,690" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="446" y="866" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">14:12  (funct3 → LSU size / sign)</text>
+<polyline points="1220,690 1350,690 1350,475 1400,475" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1282" y="470" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">load_data</text>
+<text x="1150" y="440" font-size="8" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic">addr = aluresult[AW+1:2]</text>
+<polygon points="1400,420 1425,428 1425,562 1400,570" fill="#fff" stroke="#d89a1e" stroke-width="1.6"/>
+<text x="1403" y="441.75" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">00</text>
+<text x="1403" y="479.25" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">01</text>
+<text x="1403" y="516.75" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">10</text>
+<text x="1403" y="554.25" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">11</text>
+<text x="1385" y="412" font-size="9" fill="#555" text-anchor="start" font-weight="normal">result mux</text>
+<polyline points="1425,495 1520,495" fill="none" stroke="#111" stroke-width="1.6" marker-end="url(#ark)"/>
+<circle cx="1450" cy="495" r="3" fill="#111"/>
+<text x="1468" y="488" font-size="11" fill="#111" text-anchor="start" font-weight="normal">result</text>
+<polyline points="1450,495 1450,990 480,990 480,510 520,510" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="1300" y="985" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">result → WD3</text>
+<polyline points="960,960 590,960" fill="none" stroke="#111" stroke-width="1.3"/>
+<rect x="510" y="949" width="80" height="22" fill="#fff" stroke="#d89a1e" stroke-width="1.5"/>
+<text x="550" y="964" font-size="9" fill="#111" text-anchor="middle" font-weight="normal">{[31:1],1'b0}</text>
+<polyline points="510,960 75,960 75,455 100,455" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ark)"/>
+<text x="620" y="955" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">aluresult (rs1 + imm)</text>
+<text x="160" y="955" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">jalr target</text>
+<rect x="1085" y="1270" width="300" height="70" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="1095" y="1288" font-size="10" fill="#111" text-anchor="start" font-weight="bold">riscv_cpu top-level outputs</text>
+<text x="1095" y="1304" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">dmem_we   ← byte_wen</text>
+<text x="1095" y="1318" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">dmem_addr ← aluresult (ram_addr)</text>
+<text x="1095" y="1332" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">dmem_data ← write_data from LSU (ram_wrdata)</text>
+<text x="20" y="1030" font-size="13" fill="#111" text-anchor="start" font-weight="bold">Control decode (control_unit.sv) — values as written in the RTL</text>
+<rect x="15" y="1039" width="1030" height="18" fill="#e8f1f6"/>
+<text x="20" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">opcode</text>
+<text x="95" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">op[6:0]</text>
+<text x="170" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">resultsrc</text>
+<text x="290" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">memwrite</text>
+<text x="360" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">alusrc</text>
+<text x="435" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">immsrc</text>
+<text x="500" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">regwrite</text>
+<text x="570" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">jalr</text>
+<text x="625" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">pcsrc</text>
+<text x="735" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">aluctrl</text>
+<line x1="15" y1="1058" x2="1045" y2="1058" stroke="#ddd"/>
+<text x="20" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="bold">LOAD</text>
+<text x="95" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0000011</text>
+<text x="170" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">01 LOAD_VAL</text>
+<text x="290" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">IMM</text>
+<text x="435" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">I</text>
+<text x="500" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">ADD</text>
+<line x1="15" y1="1078" x2="1045" y2="1078" stroke="#ddd"/>
+<text x="20" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="bold">STORE</text>
+<text x="95" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0100011</text>
+<text x="170" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="290" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="360" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">IMM</text>
+<text x="435" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">S</text>
+<text x="500" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="570" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">ADD</text>
+<line x1="15" y1="1098" x2="1045" y2="1098" stroke="#ddd"/>
+<text x="20" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="bold">IMM</text>
+<text x="95" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0010011</text>
+<text x="170" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">00 ALU_RESULT</text>
+<text x="290" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">IMM</text>
+<text x="435" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">I</text>
+<text x="500" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">by funct3 (101: f7b5 ? SRA : SRL)</text>
+<line x1="15" y1="1118" x2="1045" y2="1118" stroke="#ddd"/>
+<text x="20" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="bold">REG</text>
+<text x="95" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0110011</text>
+<text x="170" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">00 ALU_RESULT</text>
+<text x="290" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">RS2</text>
+<text x="435" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="500" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">by funct3, f7b5 (ADD/SUB, SRL/SRA)</text>
+<line x1="15" y1="1138" x2="1045" y2="1138" stroke="#ddd"/>
+<text x="20" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="bold">LUI</text>
+<text x="95" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0110111</text>
+<text x="170" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">11 AUIPC_DATA</text>
+<text x="290" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="435" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">U</text>
+<text x="500" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x   (Instr[5]=1 → ImmExt)</text>
+<line x1="15" y1="1158" x2="1045" y2="1158" stroke="#ddd"/>
+<text x="20" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="bold">AUIPC</text>
+<text x="95" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0010111</text>
+<text x="170" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">11 AUIPC_DATA</text>
+<text x="290" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="435" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">U</text>
+<text x="500" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x   (Instr[5]=0 → pc+imm)</text>
+<line x1="15" y1="1178" x2="1045" y2="1178" stroke="#ddd"/>
+<text x="20" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BRANCH</text>
+<text x="95" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1100011</text>
+<text x="170" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="290" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">RS2</text>
+<text x="435" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">B</text>
+<text x="500" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="570" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">cond</text>
+<text x="735" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">SUB</text>
+<line x1="15" y1="1198" x2="1045" y2="1198" stroke="#ddd"/>
+<text x="20" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="bold">JAL</text>
+<text x="95" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1101111</text>
+<text x="170" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">10 RESULT_PC4</text>
+<text x="290" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="435" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">J</text>
+<text x="500" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="735" y="1212" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<line x1="15" y1="1218" x2="1045" y2="1218" stroke="#ddd"/>
+<text x="20" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="bold">JALR</text>
+<text x="95" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1100111</text>
+<text x="170" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">10 RESULT_PC4</text>
+<text x="290" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">IMM</text>
+<text x="435" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">I</text>
+<text x="500" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="570" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">1</text>
+<text x="625" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1232" font-size="10" fill="#111" text-anchor="start" font-weight="normal">ADD</text>
+<line x1="15" y1="1238" x2="1045" y2="1238" stroke="#ddd"/>
+<text x="20" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="bold">default</text>
+<text x="95" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">—</text>
+<text x="170" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="290" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="360" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="435" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">x</text>
+<text x="500" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="570" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="625" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">0</text>
+<text x="735" y="1252" font-size="10" fill="#111" text-anchor="start" font-weight="normal">PASS</text>
+<text x="20" y="1274" font-size="10" fill="#555" text-anchor="start" font-weight="normal">BRANCH: SrcB = rs2_data, ALU does rs1 − rs2 (SUB) and the branch unit decides on the flags; pctarget = pc + ImmExt(B).</text>
+<text x="1090" y="1030" font-size="13" fill="#111" text-anchor="start" font-weight="bold">Branch unit (pcsrc for BRANCH)</text>
+<rect x="1085" y="1039" width="300" height="18" fill="#e8f1f6"/>
+<text x="1090" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">instr</text>
+<text x="1160" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">funct3</text>
+<text x="1225" y="1052" font-size="10" fill="#1f6f9a" text-anchor="start" font-weight="bold">pcsrc = 1 when</text>
+<text x="1090" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BEQ</text>
+<text x="1160" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">000</text>
+<text x="1225" y="1072" font-size="10" fill="#111" text-anchor="start" font-weight="normal">zero</text>
+<text x="1090" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BNE</text>
+<text x="1160" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">001</text>
+<text x="1225" y="1092" font-size="10" fill="#111" text-anchor="start" font-weight="normal">~zero</text>
+<text x="1090" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BLT</text>
+<text x="1160" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">100</text>
+<text x="1225" y="1112" font-size="10" fill="#111" text-anchor="start" font-weight="normal">neg ^ overflow</text>
+<text x="1090" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BGE</text>
+<text x="1160" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">101</text>
+<text x="1225" y="1132" font-size="10" fill="#111" text-anchor="start" font-weight="normal">~(neg ^ overflow)</text>
+<text x="1090" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BLTU</text>
+<text x="1160" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">110</text>
+<text x="1225" y="1152" font-size="10" fill="#111" text-anchor="start" font-weight="normal">~carry</text>
+<text x="1090" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="bold">BGEU</text>
+<text x="1160" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">111</text>
+<text x="1225" y="1172" font-size="10" fill="#111" text-anchor="start" font-weight="normal">carry</text>
+<text x="1090" y="1192" font-size="10" fill="#111" text-anchor="start" font-weight="normal">JAL → pcsrc = 1 always;  others → 0</text>
+<text x="1090" y="1218" font-size="10" fill="#111" text-anchor="start" font-weight="bold">ALU flags (from a + ~b + 1 when sub/slt/sltu):</text>
+<text x="1090" y="1234" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">carry = sum[32]  (1 ⇒ a ≥ b unsigned)</text>
+<text x="1090" y="1248" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">zero = sum[31:0]==0,  neg = sum[31]</text>
+<text x="1090" y="1262" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">overflow = (a31^b'31) &amp; (a31^sum31)</text>
+</svg>
