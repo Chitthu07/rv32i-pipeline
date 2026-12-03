@@ -15,9 +15,10 @@ module riscv_cpu
 );
     // instr mem
     logic [31:0] pc;
-    instr_t instr;
+    instr_t instrd;
+    logic stallf;
     instr_mem #(.MEM_WORDS(INSTR_WORDS), .INIT_FILE(IMEM_INIT)) rom_mem 
-        (.instr_addr(pc[AW_INSTR+1:2]), .instr);
+        (.clk, .en(~stallf), .instr_addr(pc[AW_INSTR+1:2]), .instr(instrd));
 
     // ram
     logic [3:0] byte_wen;
@@ -27,14 +28,13 @@ module riscv_cpu
     );
 
     //controls
-    instr_t instrd;
-    ctrl_t controlsd;
+    ctrl_t controls_cu;
     control_unit cu1 (.opcode(instrd.r.opcode), .funct3(instrd.r.funct3),
-        .funct7b5(instrd.r.funct7[5]), .controls(controlsd));
+        .funct7b5(instrd.r.funct7[5]), .controls(controls_cu));
 
     //datapath
-    datapath dp1 (.clk, .reset, .controlsd, .instr, .read_data(ram_rddata), .instrd,
-        .pc, .byte_wen, .mem_addr(ram_addr), .memwr_data(ram_wrdata));
+    datapath dp1 (.clk, .reset, .controls_cu, .instrd, .read_data(ram_rddata),
+        .pc, .byte_wen, .mem_addr(ram_addr), .memwr_data(ram_wrdata), .stallf);
 
     //outputs
     always_comb begin : outputs

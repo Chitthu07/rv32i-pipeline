@@ -23,9 +23,7 @@ module data_mem #(
         for(int i=0;i < 4;i++) begin
             if(byte_wen[i]) ram[addr][8*i +: 8] <= write_data[8*i +: 8];
         end
-    end
-    always_comb begin : read
-        read_data = ram[addr];
+        read_data <= ram[addr];
     end
 endmodule
 // add reading from file to initialise ram

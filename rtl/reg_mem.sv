@@ -10,8 +10,22 @@ module reg_mem (
         registers = '{default: '0};
     end
     always_comb begin : read
-        rs1_data = (rs1_addr == 0) ? '0 :registers[rs1_addr];
-        rs2_data = (rs2_addr == 0) ? '0 :registers[rs2_addr];
+        if(rs1_addr == 0)
+            rs1_data = '0;
+        else begin
+            if(rs1_addr == rd_addr & wr_en)
+                rs1_data = write_data;
+            else
+                rs1_data = registers[rs1_addr];
+        end
+        if(rs2_addr == 0)
+            rs2_data = '0;
+        else begin
+            if(rs2_addr == rd_addr & wr_en)
+                rs2_data = write_data;
+            else
+                rs2_data = registers[rs2_addr];
+        end
     end
     always_ff @( posedge clk ) begin : write
         if(wr_en & rd_addr != 0)  registers[rd_addr] <= write_data;

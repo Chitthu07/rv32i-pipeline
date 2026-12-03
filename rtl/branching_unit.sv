@@ -2,27 +2,25 @@
 module branching_unit 
     import rv_pkg::*;
 (
-    input opbranch_t branch,
+    input pcsrc_t pcsrci,
     input logic [2:0] funct3,
     input flags_t flags,
-    output pcsrc_t pcsrc
+    output pcsrc_t pcsrco
 );
     always_comb begin : branching
-        case(branch)
-            BRH_JAL: pcsrc = PCBRH;
-            BRH: begin
+        unique case(pcsrci)
+            PCBRH: begin
                 unique case(funct3)
-                    BEQ: pcsrc = flags.zero ? PCBRH:PC4;
-                    BNE: pcsrc = ~flags.zero ? PCBRH:PC4;
-                    BLT: pcsrc = flags.neg^flags.overflow ? PCBRH:PC4;
-                    BGE: pcsrc = (~flags.neg)^flags.overflow ? PCBRH:PC4;
-                    BLTU: pcsrc = ~flags.carry ? PCBRH:PC4;
-                    BGEU: pcsrc = flags.carry ? PCBRH:PC4;
-                    default: pcsrc = PC4;
+                    BEQ: pcsrco = flags.zero ? PCBRH:PC4;
+                    BNE: pcsrco = ~flags.zero ? PCBRH:PC4;
+                    BLT: pcsrco = flags.neg^flags.overflow ? PCBRH:PC4;
+                    BGE: pcsrco = (~flags.neg)^flags.overflow ? PCBRH:PC4;
+                    BLTU: pcsrco = ~flags.carry ? PCBRH:PC4;
+                    BGEU: pcsrco = flags.carry ? PCBRH:PC4;
+                    default: pcsrco = PC4;
                 endcase
             end
-            NOBRH: pcsrc = PC4;
-            default: pcsrc = PC4;
+            default: pcsrco = pcsrci;
         endcase
     end
 endmodule

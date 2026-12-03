@@ -16,8 +16,8 @@ module control_unit
                 controls.alusrc = IMM_DATA;
                 controls.immsrc = IMM_I;
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = RG1;
             end
             STORE: begin
                 controls.resultsrc = resultsrc_t'('x);
@@ -25,8 +25,8 @@ module control_unit
                 controls.alusrc = IMM_DATA;
                 controls.immsrc = IMM_S;
                 controls.regwrite = 1'b0;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = BOTH;
             end
             IMM: begin
                 controls.resultsrc = ALU_RESULT;
@@ -34,8 +34,8 @@ module control_unit
                 controls.alusrc = IMM_DATA;
                 controls.immsrc = IMM_I;
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = RG1;
             end
             REG: begin
                 controls.resultsrc = ALU_RESULT;
@@ -43,8 +43,8 @@ module control_unit
                 controls.alusrc = RS2_DATA;
                 controls.immsrc = immsrc_t'('x);
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = BOTH;
             end
             LUI: begin
                 controls.resultsrc = AUIPC_DATA;
@@ -52,8 +52,8 @@ module control_unit
                 controls.alusrc = alusrc_t'('x); //dont cares
                 controls.immsrc = IMM_U;
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = NONE;
             end
             AUIPC: begin
                 controls.resultsrc = AUIPC_DATA;
@@ -61,8 +61,8 @@ module control_unit
                 controls.alusrc = alusrc_t'('x);
                 controls.immsrc = IMM_U;
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = NONE;
             end
             BRANCH: begin
                 controls.resultsrc = resultsrc_t'('x);
@@ -70,8 +70,8 @@ module control_unit
                 controls.alusrc = RS2_DATA;
                 controls.immsrc = IMM_B;
                 controls.regwrite = 1'b0;
-                controls.branch = BRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PCBRH;
+                controls.regused = BOTH;
             end
             JAL: begin
                 controls.resultsrc = RESULT_PC4;
@@ -79,8 +79,8 @@ module control_unit
                 controls.alusrc = alusrc_t'('x);
                 controls.immsrc = IMM_J;
                 controls.regwrite = 1'b1;
-                controls.branch = BRH_JAL;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = BRHJAL;
+                controls.regused = NONE;
             end
             JALR: begin
                 controls.resultsrc = RESULT_PC4;
@@ -88,8 +88,8 @@ module control_unit
                 controls.alusrc = IMM_DATA;
                 controls.immsrc = IMM_I;
                 controls.regwrite = 1'b1;
-                controls.branch = NOBRH;
-                controls.jalr = PCJUMP; 
+                controls.pcsrc = BRHJALR;
+                controls.regused = RG1; 
             end
             default: begin
                 controls.resultsrc = resultsrc_t'('x);
@@ -97,8 +97,8 @@ module control_unit
                 controls.alusrc = alusrc_t'('x);
                 controls.immsrc = immsrc_t'('x);
                 controls.regwrite = 1'b0;
-                controls.branch = NOBRH;
-                controls.jalr = PCNEXT;
+                controls.pcsrc = PC4;
+                controls.regused = NONE;
             end
         endcase
 

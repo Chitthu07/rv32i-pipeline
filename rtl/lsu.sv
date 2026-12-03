@@ -4,6 +4,8 @@ module lsu
  (
     input logic [2:0] funct3,
     input logic [1:0] addr_lo,
+    input logic [2:0] funct3_wb,
+    input logic [1:0] addr_lo_wb,
     input logic memwrite,
     input logic [31:0] store_data,
     input logic [31:0] read_data,
@@ -25,11 +27,14 @@ module lsu
     end
 
     always_comb begin : load
-        case(funct3[1:0])
-            SIZE_B: load_data = {{24{~funct3[2] & read_data[8*addr_lo+7]}},read_data[8*addr_lo +: 8]};
-            SIZE_H: load_data = {{16{~funct3[2] & read_data[16*addr_lo[1]+15]}},read_data[16*addr_lo[1] +: 16]};
+        case(funct3_wb[1:0])
+            SIZE_B: load_data = {{24{~funct3_wb[2] & read_data[8*addr_lo_wb+7]}},read_data[8*addr_lo_wb +: 8]};
+            SIZE_H: load_data = {{16{~funct3_wb[2] & read_data[16*addr_lo_wb[1]+15]}},read_data[16*addr_lo_wb[1] +: 16]};
             SIZE_W: load_data = read_data;
             default: load_data = '0;
         endcase
     end
+
+    //for linter
+    logic unused = funct3[2];
 endmodule

@@ -94,21 +94,18 @@ package rv_pkg;
         RS2_DATA, IMM_DATA
     } alusrc_t;
 
-    typedef enum logic {
-        PC4, PCBRH
-    } pcsrc_t;
-
     typedef enum logic [1:0] {
-        NOBRH, BRH, BRH_JAL
-    } opbranch_t;
-
-    typedef enum logic {
-        PCNEXT, PCJUMP
-    } jalr_t;
+        PC4, PCBRH, BRHJAL, BRHJALR
+    } pcsrc_t;
 
     typedef enum logic [1:0] {
         ALU_RESULT, LOAD_VAL, RESULT_PC4, AUIPC_DATA
     } resultsrc_t;
+
+    // to reduce stalls
+    typedef enum logic [1:0] {
+        NONE, RG1, RG2, BOTH
+    } regused_t;
 
     typedef struct packed {
         resultsrc_t resultsrc;
@@ -117,8 +114,8 @@ package rv_pkg;
         alusrc_t alusrc;
         immsrc_t immsrc;
         logic regwrite;
-        opbranch_t branch;
-        jalr_t jalr;
+        pcsrc_t pcsrc;
+        regused_t regused;
     } ctrl_t;
 
     typedef enum logic[2:0] {
@@ -143,7 +140,9 @@ package rv_pkg;
 
     // pipelining starts
     typedef struct packed {
-        instr_t instr;
+        logic valid; // we use valid bcoz instrmem is bram so it already 1 cycle delayed
+                     // furthur purpose valid is to make flush and stall on instrud as bram output
+                     // cant be flushed
         logic [31:0] pc;
     } if_id_t;
 
@@ -173,11 +172,11 @@ package rv_pkg;
     } ex_mem_t;
 
     typedef struct packed {
+        logic [2:0] funct3;
         logic regwrite;
         resultsrc_t resultsrc;
         logic [4:0] rd_addr;
         logic [31:0] aluresult;
-        logic [31:0] load_data;
         logic [31:0] pcplus4;
         logic [31:0] auipc;
     } mem_wb_t;

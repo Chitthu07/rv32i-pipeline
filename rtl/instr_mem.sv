@@ -6,6 +6,7 @@ module instr_mem
     parameter string INIT_FILE = "",
     localparam int AW = $clog2(MEM_WORDS)
 ) (
+    input logic clk, en,
     input logic [AW-1:0] instr_addr,
     output instr_t instr
 );
@@ -18,8 +19,8 @@ module instr_mem
         if(fname != "")
             $readmemh(fname, rom);
     end
-    always_comb begin : read
-        instr = instr_t'(rom[instr_addr]);
+
+    always_ff @( posedge clk ) begin : read_syn
+        if (en) instr <= instr_t'(rom[instr_addr]);
     end
 endmodule
-// add filename as parameter

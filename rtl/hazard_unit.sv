@@ -8,10 +8,12 @@ module hazard_unit
     input logic [4:0] rs2_addr,
     input logic [4:0] rs1addr_id_ex,
     input logic [4:0] rs2addr_id_ex,
+    input logic [4:0] rdaddr_id_ex,
     input logic [4:0] rdaddr_ex_mem,
     input logic [4:0] rdaddr_mem_wb,
     input resultsrc_t resultsrc,
     input pcsrc_t pcsrc,
+    input regused_t regused,
     output logic stallf,
     output logic stalld,
     output logic flushe,
@@ -19,7 +21,7 @@ module hazard_unit
     output forwarde_t forwardae,
     output forwarde_t forwardbe
 );
-    logic lwstall;
+    logic lwstall, branchtaken, rgn1, rgn2;
     always_comb begin : forwarding
         if ((rs1addr_id_ex != 0) & (rs1addr_id_ex == rdaddr_ex_mem) & regwrite_ex_mem)
             forwardae = EX_MEM;
@@ -33,10 +35,13 @@ module hazard_unit
             forwardbe = MEM_WB;
         else
             forwardbe = ID_EX;
-        lwstall = (resultsrc == LOAD_VAL) & ((rs1_addr == rdaddr_ex_mem) || (rs2_addr == rdaddr_ex_mem));
+        rgn1 = (rs1_addr == rdaddr_id_ex) & (regused == RG1 || regused == BOTH);
+        rgn2 = (rs2_addr == rdaddr_id_ex) & (regused == RG2 || regused == BOTH);
+        lwstall = (resultsrc == LOAD_VAL) & (rgn1 || rgn2) & (rdaddr_id_ex != 0);
+        branchtaken = (pcsrc != PC4);
         stallf = lwstall;
         stalld = lwstall;
-        flushe = lwstall | (pcsrc == PCBRH);
-        flushd = (pcsrc == PCBRH);
+        flushe = lwstall | branchtaken;
+        flushd = branchtaken;
     end
 endmodule
