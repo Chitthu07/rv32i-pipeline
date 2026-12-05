@@ -151,7 +151,7 @@ module datapath
     end
 
     hazard_unit hz1 (.regwrite_ex_mem(ex_mem_q.regwrite), .regwrite_mem_wb(mem_wb_q.regwrite),
-        .rs1_addr(instrd.r.rs1), .rs2_addr(instrd.r.rs2), 
+        .rs1_addr(instrd.r.rs1), .rs2_addr(instrd.r.rs2), .regwrite_id_ex(id_ex_q.controls.regwrite),
         .rs1addr_id_ex(id_ex_q.rs1_addr), .rs2addr_id_ex(id_ex_q.rs2_addr),
         .rdaddr_id_ex(id_ex_q.rd_addr), .rdaddr_ex_mem(ex_mem_q.rd_addr),
         .rdaddr_mem_wb(mem_wb_q.rd_addr), .resultsrc(id_ex_q.controls.resultsrc), .pcsrc(pcsrco),

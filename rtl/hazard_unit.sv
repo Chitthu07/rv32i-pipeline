@@ -4,6 +4,7 @@ module hazard_unit
 (
     input logic regwrite_ex_mem,
     input logic regwrite_mem_wb,
+    input logic regwrite_id_ex,
     input logic [4:0] rs1_addr,
     input logic [4:0] rs2_addr,
     input logic [4:0] rs1addr_id_ex,
@@ -37,7 +38,7 @@ module hazard_unit
             forwardbe = ID_EX;
         rgn1 = (rs1_addr == rdaddr_id_ex) & (regused == RG1 || regused == BOTH);
         rgn2 = (rs2_addr == rdaddr_id_ex) & (regused == RG2 || regused == BOTH);
-        lwstall = (resultsrc == LOAD_VAL) & (rgn1 || rgn2) & (rdaddr_id_ex != 0);
+        lwstall = (resultsrc == LOAD_VAL) & (rgn1 || rgn2) & (rdaddr_id_ex != 0) & regwrite_id_ex;
         branchtaken = (pcsrc != PC4);
         stallf = lwstall;
         stalld = lwstall;
