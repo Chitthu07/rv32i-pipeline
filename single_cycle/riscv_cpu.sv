@@ -48,3 +48,6 @@ module riscv_cpu
     // for the linter
     logic unused = (^pc);
 endmodule
+// UNOPTFLAT note: Verilator sees a loop: flags → control_unit (always_comb) → controls (whole struct)
+//   → controls.alusrc → srcb mux → ALU → flags → back into control_unit
+//   fix: add a separate branching unit

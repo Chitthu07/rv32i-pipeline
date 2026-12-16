@@ -4,3 +4,6 @@ __pycache__/
 *.vcd
 *.fst
 results.xml
+sim_build/
+tests/out/
+__pycache__/

@@ -24,7 +24,7 @@ module alu
         flags.carry = sum[32];
         flags.zero = (sum[31:0] == 0);
         flags.neg = sum[31];
-        flags.overflow = (a[31]^b_eff[31]) & (a[31]^sum[31]);
+        flags.overflow = ~(a[31]^b_eff[31]) & (a[31]^sum[31]);
 
         // shifting part
         sleft = (aluctrl == ALU_SLL);
