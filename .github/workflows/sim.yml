@@ -1,0 +1,39 @@
+name: sim
+
+on: [push, pull_request]
+
+jobs:
+  rv32ui:
+    runs-on: ubuntu-24.04
+    env:
+      OSS_TAG: "2026-11-01"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: RISC-V compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-unknown-elf
+
+      - name: OSS CAD Suite (Verilator)
+        run: |
+          F="oss-cad-suite-linux-x64-${OSS_TAG//-/}.tgz"
+          curl -sSL -o oss.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_TAG}/${F}"
+          tar xzf oss.tgz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      # after OSS CAD Suite on purpose: this python then comes first on PATH
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Python packages
+        run: pip install "cocotb==2.1.0" pytest
+
+      - name: Tool versions
+        run: verilator --version; riscv64-unknown-elf-gcc --version | head -1; python -c "import cocotb; print('cocotb', cocotb.__version__)"
+
+      - name: Build test programs
+        run: |
+          git clone --depth 1 --recursive https://github.com/riscv-software-src/riscv-tests "$RUNNER_TEMP/riscv-tests"
+          cd tests && ./bare-env/build.sh "$RUNNER_TEMP/riscv-tests"
+
+      - name: Run all designs
+        run: pytest tb/ -v
