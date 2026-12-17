@@ -48,7 +48,8 @@ def test_program(design, prog):
         test_module="tb_cpu",
         plusargs=[f"+IMEM={OUT / (prog + '_imem.hex')}",
                   f"+DMEM={OUT / (prog + '_dmem.hex')}"],
-        extra_env={"TEST_NAME": prog},
+        extra_env={"TEST_NAME": prog, "DESIGN": design,
+           "CYCLES_CSV": str(ROOT / "sim_build" / "cycles.csv")},
         test_dir=test_dir,
         waves=True,
     )

@@ -27,6 +27,8 @@ async def run_program(dut):
                 f"{name}: FAILED at case {v >> 1} (tohost={v:#x}); "
                 f"search 'test_{v >> 1}>' in tests/out/{name}.dump"
             )
+            with open(os.environ["CYCLES_CSV"], "a") as f:
+                f.write(f"{os.environ['DESIGN']},{name},{cycle}\n")
             return
 
     assert False, f"{name}: timeout, no write to tohost in {MAX_CYCLES} cycles"
