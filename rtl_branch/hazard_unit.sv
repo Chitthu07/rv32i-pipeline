@@ -12,7 +12,7 @@ module hazard_unit
     input wire logic [4:0] rdaddr_id_ex,
     input wire logic [4:0] rdaddr_ex_mem,
     input wire logic [4:0] rdaddr_mem_wb,
-    input wire resultsrc_t resultsrc,
+    input wire resultsrc_t resultsrc_id_ex,
     input wire resultsrc_t resultsrc_ex_mem,
     input wire pcsrc_t pcsrc,
     input wire regused_t regused,
@@ -26,7 +26,8 @@ module hazard_unit
     output forwardd_t forwardad,
     output forwardd_t forwardbd
 );
-    logic lwstall, branchtaken, rgn1, rgn2, branchstall, bstalu, bstlo, use1, use2;
+    logic lwstall, branchtaken, rgn1_mem, rgn2_mem, rgn1_ex, rgn2_ex, lwstall_ex, lwstall_mem,
+        branchstall, bstalu, bstlo_ex, bst_mem, use1, use2;
     always_comb begin : forwarding
         if ((rs1addr_id_ex != 0) & (rs1addr_id_ex == rdaddr_ex_mem) & regwrite_ex_mem)
             forwardae = EX_MEM;
@@ -50,14 +51,22 @@ module hazard_unit
             forwardbd = IDEX_BR;
         use1 = (regused == RG1 || regused == BOTH);
         use2 = (regused == RG2 || regused == BOTH);
-        rgn1 = (rs1_addr == rdaddr_id_ex) & use1;
-        rgn2 = (rs2_addr == rdaddr_id_ex) & use2;
-        lwstall = (resultsrc == LOAD_VAL) & (rgn1 || rgn2) & (rdaddr_id_ex != 0) & regwrite_id_ex;
+        rgn1_ex = (rs1_addr == rdaddr_id_ex) & use1;
+        rgn2_ex = (rs2_addr == rdaddr_id_ex) & use2;
+        lwstall_ex = (resultsrc_id_ex == LOAD_VAL) & (rgn1_ex || rgn2_ex) & (rdaddr_id_ex != 0) 
+            & regwrite_id_ex;
+        rgn1_mem = (rs1_addr == rdaddr_ex_mem) & use1;
+        rgn2_mem = (rs2_addr == rdaddr_ex_mem) & use2;
+        lwstall_mem = (resultsrc_ex_mem == LOAD_VAL) & (rgn1_mem || rgn2_mem) & (rdaddr_ex_mem != 0)
+            & regwrite_ex_mem;
+        lwstall = lwstall_ex | lwstall_mem;
         bstalu = ((use1 & rs1_addr == rdaddr_id_ex) || (use2 & rs2_addr == rdaddr_id_ex)) 
                 & regwrite_id_ex & (rdaddr_id_ex != 0);
-        bstlo = ((use1 & rs1_addr == rdaddr_ex_mem) || (use2 & rs2_addr == rdaddr_ex_mem)) 
+        bstlo_ex = ((use1 & rs1_addr == rdaddr_ex_mem) || (use2 & rs2_addr == rdaddr_ex_mem)) 
                 & regwrite_ex_mem & (rdaddr_ex_mem != 0) & (resultsrc_ex_mem == LOAD_VAL);
-        branchstall = isbranch & (bstalu || bstlo);
+        bst_mem = ((use1 & rs1_addr == rdaddr_mem_wb) || (use2 & rs2_addr == rdaddr_mem_wb)) 
+                & regwrite_mem_wb & (rdaddr_mem_wb != 0);
+        branchstall = isbranch & (bstalu || bstlo_ex || bst_mem);
         branchtaken = (pcsrc != PC4);
         stallf = lwstall | branchstall;
         stalld = lwstall | branchstall;

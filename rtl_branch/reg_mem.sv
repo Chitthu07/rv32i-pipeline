@@ -12,20 +12,12 @@ module reg_mem (
     always_comb begin : read
         if(rs1_addr == 0)
             rs1_data = '0;
-        else begin
-            if(rs1_addr == rd_addr & wr_en)
-                rs1_data = write_data;
-            else
-                rs1_data = registers[rs1_addr];
-        end
+        else
+            rs1_data = registers[rs1_addr];
         if(rs2_addr == 0)
             rs2_data = '0;
-        else begin
-            if(rs2_addr == rd_addr & wr_en)
-                rs2_data = write_data;
-            else
-                rs2_data = registers[rs2_addr];
-        end
+        else
+            rs2_data = registers[rs2_addr];
     end
     always_ff @( posedge clk ) begin : write
         if(wr_en & rd_addr != 0)  registers[rd_addr] <= write_data;

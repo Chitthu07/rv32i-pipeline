@@ -52,7 +52,7 @@ module datapath
     logic [31:0] srca, srcbt, srcb;
     forwarde_t forwardae, forwardbe;
     flags_t flags;
-    logic [31:0] auipce, load_data, resultmem;
+    logic [31:0] auipce, load_data, resultmem, resultw_alu;
     always_comb begin : aluselection
         unique case(ex_mem_q.resultsrc)
             ALU_RESULT: resultmem = ex_mem_q.aluresult;
@@ -60,16 +60,22 @@ module datapath
             AUIPC_DATA: resultmem = ex_mem_q.auipc;
             default: resultmem = ex_mem_q.aluresult;
         endcase
+        unique case(mem_wb_q.resultsrc)
+            ALU_RESULT: resultw_alu = mem_wb_q.aluresult;
+            RESULT_PC4: resultw_alu = mem_wb_q.pcplus4;
+            AUIPC_DATA: resultw_alu = mem_wb_q.auipc;
+            default: resultw_alu = mem_wb_q.aluresult;
+        endcase
         unique case(forwardae)
             ID_EX: srca = id_ex_q.rs1_data;
             EX_MEM: srca = resultmem;
-            MEM_WB: srca = resultw;
+            MEM_WB: srca = resultw_alu;
             default: srca = id_ex_q.rs1_data;
         endcase
         unique case(forwardbe)
             ID_EX: srcbt = id_ex_q.rs2_data;
             EX_MEM: srcbt = resultmem;
-            MEM_WB: srcbt = resultw;
+            MEM_WB: srcbt = resultw_alu;
             default: srcbt = id_ex_q.rs2_data;
         endcase
         srcb = (id_ex_q.controls.alusrc == IMM_DATA) ? id_ex_q.imm:srcbt;
@@ -154,7 +160,8 @@ module datapath
         .rs1_addr(instrd.r.rs1), .rs2_addr(instrd.r.rs2), .regwrite_id_ex(id_ex_q.controls.regwrite),
         .rs1addr_id_ex(id_ex_q.rs1_addr), .rs2addr_id_ex(id_ex_q.rs2_addr),
         .rdaddr_id_ex(id_ex_q.rd_addr), .rdaddr_ex_mem(ex_mem_q.rd_addr),
-        .rdaddr_mem_wb(mem_wb_q.rd_addr), .resultsrc(id_ex_q.controls.resultsrc), .pcsrc(pcsrco),
+        .rdaddr_mem_wb(mem_wb_q.rd_addr), .resultsrc_id_ex(id_ex_q.controls.resultsrc), 
+        .pcsrc(pcsrco), .resultsrc_ex_mem(ex_mem_q.resultsrc),
         .regused(controlsd.regused), .stallf, .stalld, .flushd, .flushe, .forwardae, .forwardbe);
 
     pipeline p1 (.clk, .reset, .stalld, .flushd, .flushe, .if_id_d, .id_ex_d, .ex_mem_d, 

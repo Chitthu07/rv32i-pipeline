@@ -39,11 +39,13 @@ module datapath
     end
 
     //decoding stage
-    logic [31:0] resultw, rs1_data, rs2_data, immd, resultmem;
+    logic [31:0] resultw, rs1_data, rs2_data, immd, resultmem, rs1_data_raw, rs2_data_raw;
     forwardd_t forwardad, forwardbd;
     always_comb begin : controlsd_set
-        a = (forwardad == EXMEM_BR) ? resultmem:rs1_data;
-        b = (forwardbd == EXMEM_BR) ? resultmem:rs2_data;
+        a = (forwardad == EXMEM_BR) ? resultmem:rs1_data_raw;
+        b = (forwardbd == EXMEM_BR) ? resultmem:rs2_data_raw;
+        rs1_data = ((instrd.r.rs1 != 0) & (instrd.r.rs1 == mem_wb_q.rd_addr) & mem_wb_q.regwrite) ? resultw:rs1_data_raw;
+        rs2_data = ((instrd.r.rs2 != 0) & (instrd.r.rs2 == mem_wb_q.rd_addr) & mem_wb_q.regwrite) ? resultw:rs2_data_raw;
         controlsd = (if_id_q.valid) ? controls_cu:'0;
         pctargetd = if_id_q.pc + immd;
         result_jalr = a + immd;
@@ -52,7 +54,7 @@ module datapath
 
     reg_mem r1 (.clk, .wr_en(mem_wb_q.regwrite), .rs1_addr(instrd.r.rs1), 
         .rs2_addr(instrd.r.rs2), .rd_addr(mem_wb_q.rd_addr), .write_data(resultw),
-        .rs1_data, .rs2_data);
+        .rs1_data(rs1_data_raw), .rs2_data(rs2_data_raw));
     imm_extend imm1 (.immsrc(controlsd.immsrc), .instr(instrd), .imm(immd));
 
     // execution stage
@@ -151,10 +153,10 @@ module datapath
         .regwrite_id_ex(id_ex_q.controls.regwrite), .rs1_addr(instrd.r.rs1),
         .rs2_addr(instrd.r.rs2), .rs1addr_id_ex(id_ex_q.rs1_addr), .rs2addr_id_ex(id_ex_q.rs2_addr),
         .rdaddr_id_ex(id_ex_q.rd_addr), .rdaddr_ex_mem(ex_mem_q.rd_addr),
-        .rdaddr_mem_wb(mem_wb_q.rd_addr), .resultsrc(id_ex_q.controls.resultsrc),
-        .resultsrc_ex_mem(ex_mem_q.resultsrc), .pcsrc(controlsd.pcsrc), .regused(controlsd.regused),
-        .isbranch(isbranch & if_id_q.valid), .stallf, .stalld, .flushd, .flushe,
-        .forwardae, .forwardbe, .forwardad, .forwardbd);
+        .rdaddr_mem_wb(mem_wb_q.rd_addr), .resultsrc_id_ex(id_ex_q.controls.resultsrc),
+        .resultsrc_ex_mem(ex_mem_q.resultsrc), .pcsrc(controlsd.pcsrc), 
+        .regused(controlsd.regused), .isbranch(isbranch & if_id_q.valid), .stallf, .stalld, 
+        .flushd, .flushe, .forwardae, .forwardbe, .forwardad, .forwardbd);
 
     pipeline p1 (.clk, .reset, .stalld, .flushd, .flushe, .if_id_d, .id_ex_d, .ex_mem_d, 
         .mem_wb_d, .if_id_q, .id_ex_q, .ex_mem_q, .mem_wb_q);

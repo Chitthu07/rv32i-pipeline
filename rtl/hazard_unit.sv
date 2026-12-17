@@ -12,7 +12,8 @@ module hazard_unit
     input wire logic [4:0] rdaddr_id_ex,
     input wire logic [4:0] rdaddr_ex_mem,
     input wire logic [4:0] rdaddr_mem_wb,
-    input wire resultsrc_t resultsrc,
+    input wire resultsrc_t resultsrc_id_ex,
+    input wire resultsrc_t resultsrc_ex_mem,
     input wire pcsrc_t pcsrc,
     input wire regused_t regused,
     output logic stallf,
@@ -22,7 +23,8 @@ module hazard_unit
     output forwarde_t forwardae,
     output forwarde_t forwardbe
 );
-    logic lwstall, branchtaken, rgn1, rgn2;
+    logic lwstall, branchtaken, rgn1_ex, rgn1_mem, rgn2_ex, rgn2_mem, use1, use2, 
+        lwstall_ex, lwstall_mem;
     always_comb begin : forwarding
         if ((rs1addr_id_ex != 0) & (rs1addr_id_ex == rdaddr_ex_mem) & regwrite_ex_mem)
             forwardae = EX_MEM;
@@ -36,9 +38,17 @@ module hazard_unit
             forwardbe = MEM_WB;
         else
             forwardbe = ID_EX;
-        rgn1 = (rs1_addr == rdaddr_id_ex) & (regused == RG1 || regused == BOTH);
-        rgn2 = (rs2_addr == rdaddr_id_ex) & (regused == RG2 || regused == BOTH);
-        lwstall = (resultsrc == LOAD_VAL) & (rgn1 || rgn2) & (rdaddr_id_ex != 0) & regwrite_id_ex;
+        use1 = (regused == RG1 || regused == BOTH);
+        use2 = (regused == RG2 || regused == BOTH);
+        rgn1_ex = (rs1_addr == rdaddr_id_ex) & use1;
+        rgn2_ex = (rs2_addr == rdaddr_id_ex) & use2;
+        lwstall_ex = (resultsrc_id_ex == LOAD_VAL) & (rgn1_ex || rgn2_ex) & (rdaddr_id_ex != 0) 
+            & regwrite_id_ex;
+        rgn1_mem = (rs1_addr == rdaddr_ex_mem) & use1;
+        rgn2_mem = (rs2_addr == rdaddr_ex_mem) & use2;
+        lwstall_mem = (resultsrc_ex_mem == LOAD_VAL) & (rgn1_mem || rgn2_mem) & (rdaddr_ex_mem != 0)
+            & regwrite_ex_mem;
+        lwstall = lwstall_ex | lwstall_mem;
         branchtaken = (pcsrc != PC4);
         stallf = lwstall;
         stalld = lwstall;
