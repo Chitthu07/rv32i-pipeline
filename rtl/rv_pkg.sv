@@ -84,10 +84,9 @@ package rv_pkg;
     } bsize_t;
 
     typedef struct packed {
-        logic zero;
-        logic carry;
-        logic neg;
-        logic overflow;
+        logic eq;
+        logic lt;
+        logic ltu;
     } flags_t;
 
     typedef enum logic {

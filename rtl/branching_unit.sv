@@ -11,12 +11,12 @@ module branching_unit
         unique case(pcsrci)
             PCBRH: begin
                 unique case(funct3)
-                    BEQ: pcsrco = flags.zero ? PCBRH:PC4;
-                    BNE: pcsrco = ~flags.zero ? PCBRH:PC4;
-                    BLT: pcsrco = flags.neg^flags.overflow ? PCBRH:PC4;
-                    BGE: pcsrco = (~flags.neg)^flags.overflow ? PCBRH:PC4;
-                    BLTU: pcsrco = ~flags.carry ? PCBRH:PC4;
-                    BGEU: pcsrco = flags.carry ? PCBRH:PC4;
+                    BEQ: pcsrco = flags.eq ? PCBRH:PC4;
+                    BNE: pcsrco = ~flags.eq ? PCBRH:PC4;
+                    BLT: pcsrco = flags.lt ? PCBRH:PC4;
+                    BGE: pcsrco = ~flags.lt ? PCBRH:PC4;
+                    BLTU: pcsrco = flags.ltu ? PCBRH:PC4;
+                    BGEU: pcsrco = ~flags.ltu ? PCBRH:PC4;
                     default: pcsrco = PC4;
                 endcase
             end

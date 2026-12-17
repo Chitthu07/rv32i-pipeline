@@ -21,10 +21,9 @@ module alu
         sub = (aluctrl == ALU_SUB || aluctrl == ALU_SLT || aluctrl == ALU_SLTU);
         b_eff = b ^ {32{sub}};
         sum = {1'b0,a} + {1'b0,b_eff} + sub;
-        flags.carry = sum[32];
-        flags.zero = (sum[31:0] == 0);
-        flags.neg = sum[31];
-        flags.overflow = ~(a[31]^b_eff[31]) & (a[31]^sum[31]);
+        flags.eq = (a == b);
+        flags.ltu = (a < b);
+        flags.lt = ({~a[31],a[30:0]} < {~b[31],b[30:0]});
 
         // shifting part
         sleft = (aluctrl == ALU_SLL);
@@ -43,8 +42,8 @@ module alu
 
         unique case(aluctrl)
             ALU_ADD, ALU_SUB: result = sum[31:0];
-            ALU_SLT: result = {{31{1'b0}},flags.neg^flags.overflow};
-            ALU_SLTU: result = {{31{1'b0}}, ~flags.carry};
+            ALU_SLT: result = {{31{1'b0}},flags.lt};
+            ALU_SLTU: result = {{31{1'b0}}, flags.ltu};
             ALU_AND: result = a & b;
             ALU_OR: result = a | b;
             ALU_XOR: result = a ^ b;
