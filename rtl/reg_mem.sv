@@ -1,8 +1,8 @@
 `default_nettype none
 module reg_mem (
-    input logic clk, wr_en,
-    input logic [4:0] rs1_addr, rs2_addr, rd_addr,
-    input logic[31:0] write_data,
+    input wire logic clk, wr_en,
+    input wire logic [4:0] rs1_addr, rs2_addr, rd_addr,
+    input wire logic[31:0] write_data,
     output logic [31:0] rs1_data, rs2_data
 );
     logic [31:0] registers [31:1];

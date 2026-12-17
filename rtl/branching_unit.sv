@@ -2,9 +2,9 @@
 module branching_unit 
     import rv_pkg::*;
 (
-    input pcsrc_t pcsrci,
-    input logic [2:0] funct3,
-    input flags_t flags,
+    input wire pcsrc_t pcsrci,
+    input wire logic [2:0] funct3,
+    input wire flags_t flags,
     output pcsrc_t pcsrco
 );
     always_comb begin : branching

@@ -2,10 +2,10 @@
 module control_unit 
     import rv_pkg::*;
 (
-    input op_t opcode,
-    input logic [2:0] funct3,
-    input logic funct7b5,
-    input logic [31:0] a, b,
+    input wire op_t opcode,
+    input wire logic [2:0] funct3,
+    input wire logic funct7b5,
+    input wire logic [31:0] a, b,
     output ctrl_t controls,
     output logic isbranch
 );

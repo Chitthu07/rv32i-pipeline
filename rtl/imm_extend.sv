@@ -2,8 +2,8 @@
 module imm_extend
     import rv_pkg::*;
 (
-    input immsrc_t immsrc, 
-    input instr_t instr,
+    input wire immsrc_t immsrc, 
+    input wire instr_t instr,
     output logic [31:0] imm
 );
     always_comb begin : immextend

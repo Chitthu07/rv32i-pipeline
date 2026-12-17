@@ -65,7 +65,7 @@ set wns  [get_property SLACK $p]
 set fmax [expr {1000.0 / ($period - $wns)}]
 set luts [llength [get_cells -hier -filter {PRIMITIVE_GROUP == LUT}]]
 set ffs  [llength [get_cells -hier -filter {PRIMITIVE_GROUP == FLOP_LATCH}]]
-set brams [llength [get_cells -hier -filter {PRIMITIVE_GROUP == BLOCKRAM}]]
+set brams [llength [get_cells -hier -filter {PRIMITIVE_GROUP == BMEM}]]
 set line [format "%s  period=%.3f ns  WNS=%.3f ns  Fmax=%.1f MHz  LUT=%d  FF=%d  BRAM=%d  worst: %s -> %s" \
   $design $period $wns $fmax $luts $ffs $brams \
   [get_property STARTPOINT_PIN $p] [get_property ENDPOINT_PIN $p]]

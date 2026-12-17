@@ -6,8 +6,8 @@ module instr_mem
     parameter string INIT_FILE = "",
     localparam int AW = $clog2(MEM_WORDS)
 ) (
-    input logic clk, en,
-    input logic [AW-1:0] instr_addr,
+    input wire logic clk, en,
+    input wire logic [AW-1:0] instr_addr,
     output instr_t instr
 );
     logic [31:0] rom [MEM_WORDS-1:0];

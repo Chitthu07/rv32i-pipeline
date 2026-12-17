@@ -2,8 +2,8 @@
 module alu
     import rv_pkg::*;
 (
-    input logic [31:0] a,b,
-    input aluop_t aluctrl,
+    input wire logic [31:0] a,b,
+    input wire aluop_t aluctrl,
     output logic [31:0] result,
     output flags_t flags
 );

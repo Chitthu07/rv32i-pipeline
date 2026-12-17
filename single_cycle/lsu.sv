@@ -2,11 +2,11 @@
 module lsu
     import rv_pkg::*;
  (
-    input logic [2:0] funct3,
-    input logic [1:0] addr_lo,
-    input logic memwrite,
-    input logic [31:0] store_data,
-    input logic [31:0] read_data,
+    input wire logic [2:0] funct3,
+    input wire logic [1:0] addr_lo,
+    input wire logic memwrite,
+    input wire logic [31:0] store_data,
+    input wire logic [31:0] read_data,
     output logic [3:0] byte_wen,
     output logic [31:0] write_data,
     output logic [31:0] load_data

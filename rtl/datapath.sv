@@ -2,10 +2,10 @@
 module datapath 
     import rv_pkg::*;
 (
-    input logic clk, reset,
-    input ctrl_t controls_cu,
-    input instr_t instrd,
-    input logic [31:0] read_data,
+    input wire logic clk, reset,
+    input wire ctrl_t controls_cu,
+    input wire instr_t instrd,
+    input wire logic [31:0] read_data,
     output logic [31:0] pc,
     output logic [3:0] byte_wen,
     output logic [31:0] mem_addr,

@@ -4,10 +4,10 @@ module data_mem #(
     parameter string INIT_FILE = "",
     localparam int AW = $clog2(MEM_WORDS)
 ) (
-    input logic clk,
-    input logic [3:0] byte_wen,
-    input logic [AW-1:0] addr,
-    input logic [31:0] write_data,
+    input wire logic clk,
+    input wire logic [3:0] byte_wen,
+    input wire logic [AW-1:0] addr,
+    input wire logic [31:0] write_data,
     output logic [31:0] read_data
 );
     logic [31:0] ram [MEM_WORDS-1:0];

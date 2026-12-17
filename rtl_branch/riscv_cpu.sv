@@ -9,7 +9,7 @@ module riscv_cpu
     localparam int AW_DATA = $clog2(DATA_WORDS),
     localparam int AW_INSTR = $clog2(INSTR_WORDS)
 ) (
-    input logic clk, reset,
+    input wire logic clk, reset,
     output logic [3:0] dmem_we,
     output logic [31:0] dmem_addr, dmem_data
 );

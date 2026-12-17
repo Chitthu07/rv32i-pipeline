@@ -2,9 +2,9 @@
 module control_unit 
     import rv_pkg::*;
 (
-    input op_t opcode,
-    input logic [2:0] funct3,
-    input logic funct7b5,
+    input wire op_t opcode,
+    input wire logic [2:0] funct3,
+    input wire logic funct7b5,
     output ctrl_t controls
 );
     always_comb begin : main_decoder
