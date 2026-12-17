@@ -58,7 +58,7 @@ module datapath
     imm_extend imm1 (.immsrc(controlsd.immsrc), .instr(instrd), .imm(immd));
 
     // execution stage
-    logic [31:0] srca, srcbt, srcb;
+    logic [31:0] srca, srcbt, srcb, resultw_alu;
     forwarde_t forwardae, forwardbe;
     flags_t flags;
     logic [31:0] load_data;
@@ -69,16 +69,22 @@ module datapath
             AUIPC_DATA: resultmem = ex_mem_q.auipc;
             default: resultmem = ex_mem_q.aluresult;
         endcase
+        unique case(mem_wb_q.resultsrc)
+            ALU_RESULT: resultw_alu = mem_wb_q.aluresult;
+            RESULT_PC4: resultw_alu = mem_wb_q.pcplus4;
+            AUIPC_DATA: resultw_alu = mem_wb_q.auipc;
+            default: resultw_alu = mem_wb_q.aluresult;
+        endcase
         unique case(forwardae)
             ID_EX: srca = id_ex_q.rs1_data;
             EX_MEM: srca = resultmem;
-            MEM_WB: srca = resultw;
+            MEM_WB: srca = resultw_alu;
             default: srca = id_ex_q.rs1_data;
         endcase
         unique case(forwardbe)
             ID_EX: srcbt = id_ex_q.rs2_data;
             EX_MEM: srcbt = resultmem;
-            MEM_WB: srcbt = resultw;
+            MEM_WB: srcbt = resultw_alu;
             default: srcbt = id_ex_q.rs2_data;
         endcase
         srcb = (id_ex_q.controls.alusrc == IMM_DATA) ? id_ex_q.imm:srcbt;
