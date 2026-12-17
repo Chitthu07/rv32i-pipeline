@@ -11,12 +11,15 @@ module instr_mem
 );
     logic [31:0] rom [MEM_WORDS-1:0];
     initial begin
-        string fname;
-        fname = INIT_FILE;
-        void'($value$plusargs("IMEM=%s", fname));
-        rom = '{default: '0};
-        if(fname != "")
-            $readmemh(fname, rom);
+        `ifdef SYNTHESIS
+            if (INIT_FILE != "") $readmemh(INIT_FILE, rom);       // Vivado: from the parameter
+        `else
+            string fname;         // simulation: parameter, overridable by +IMEM=
+            fname = INIT_FILE;
+            void'($value$plusargs("IMEM=%s", fname));
+            rom = '{default: '0};
+            if (fname != "") $readmemh(fname, rom);
+        `endif
     end
     always_comb begin : read
         instr = instr_t'(rom[instr_addr]);

@@ -12,12 +12,16 @@ module data_mem #(
 );
     logic [31:0] ram [MEM_WORDS-1:0];
     initial begin
-        string fname;
-        fname = INIT_FILE;
-        void'($value$plusargs("DMEM=%s", fname));
-        ram = '{default: '0};
-        if(fname != "")
-            $readmemh(fname, ram);
+        `ifdef SYNTHESIS
+            if (INIT_FILE != "") $readmemh(INIT_FILE, ram);
+        `else
+            string fname;
+            fname = INIT_FILE;
+            void'($value$plusargs("DMEM=%s", fname));
+            ram = '{default: '0};
+            if(fname != "")
+                $readmemh(fname, ram);
+        `endif
     end
     always_ff @( posedge clk ) begin : write
         for(int i=0;i < 4;i++) begin
