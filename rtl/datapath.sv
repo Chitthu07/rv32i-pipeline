@@ -50,7 +50,6 @@ module datapath
 
     // execution stage
     logic [31:0] srca, srcbt, srcb;
-    forwarde_t forwardae, forwardbe;
     flags_t flags;
     logic [31:0] auipce, load_data, resultmem, resultw_alu;
     always_comb begin : aluselection
@@ -66,13 +65,13 @@ module datapath
             AUIPC_DATA: resultw_alu = mem_wb_q.auipc;
             default: resultw_alu = mem_wb_q.aluresult;
         endcase
-        unique case(forwardae)
+        unique case(id_ex_q.forwardae)
             ID_EX: srca = id_ex_q.rs1_data;
             EX_MEM: srca = resultmem;
             MEM_WB: srca = resultw_alu;
             default: srca = id_ex_q.rs1_data;
         endcase
-        unique case(forwardbe)
+        unique case(id_ex_q.forwardbe)
             ID_EX: srcbt = id_ex_q.rs2_data;
             EX_MEM: srcbt = resultmem;
             MEM_WB: srcbt = resultw_alu;
@@ -120,6 +119,7 @@ module datapath
     id_ex_t id_ex_d;
     ex_mem_t ex_mem_d;
     mem_wb_t mem_wb_d;
+    forwarde_t forwardae, forwardbe;
     logic flushe, flushd, stalld;
     always_comb begin : pipelining
         
@@ -136,6 +136,8 @@ module datapath
         id_ex_d.imm = immd;
         id_ex_d.pc = if_id_q.pc;
         id_ex_d.instr_raw5 = instrd.raw[5];
+        id_ex_d.forwardae = forwardae;
+        id_ex_d.forwardbe = forwardbe;
 
         ex_mem_d.funct3 = id_ex_q.funct3;
         ex_mem_d.regwrite = id_ex_q.controls.regwrite;

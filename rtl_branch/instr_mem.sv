@@ -10,7 +10,7 @@ module instr_mem
     input wire logic [AW-1:0] instr_addr,
     output instr_t instr
 );
-    logic [31:0] rom [MEM_WORDS-1:0];
+    (* rom_style = "block" *) logic [31:0] rom [MEM_WORDS-1:0];
     initial begin
         `ifdef SYNTHESIS
             if (INIT_FILE != "") $readmemh(INIT_FILE, rom);       // Vivado: from the parameter

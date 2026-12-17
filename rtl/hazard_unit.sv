@@ -26,15 +26,15 @@ module hazard_unit
     logic lwstall, branchtaken, rgn1_ex, rgn1_mem, rgn2_ex, rgn2_mem, use1, use2, 
         lwstall_ex, lwstall_mem;
     always_comb begin : forwarding
-        if ((rs1addr_id_ex != 0) & (rs1addr_id_ex == rdaddr_ex_mem) & regwrite_ex_mem)
+        if ((rs1_addr != 0) & (rs1_addr == rdaddr_id_ex) & regwrite_id_ex)
             forwardae = EX_MEM;
-        else if((rs1addr_id_ex != 0) & (rs1addr_id_ex == rdaddr_mem_wb) & regwrite_mem_wb)
+        else if((rs1_addr != 0) & (rs1_addr == rdaddr_ex_mem) & regwrite_ex_mem)
             forwardae = MEM_WB;
         else
             forwardae = ID_EX;
-        if ((rs2addr_id_ex != 0) & (rs2addr_id_ex == rdaddr_ex_mem) & regwrite_ex_mem)
+        if ((rs2_addr != 0) & (rs2_addr == rdaddr_id_ex) & regwrite_id_ex)
             forwardbe = EX_MEM;
-        else if((rs2addr_id_ex != 0) & (rs2addr_id_ex == rdaddr_mem_wb) & regwrite_mem_wb)
+        else if((rs2_addr != 0) & (rs2_addr == rdaddr_ex_mem) & regwrite_ex_mem)
             forwardbe = MEM_WB;
         else
             forwardbe = ID_EX;

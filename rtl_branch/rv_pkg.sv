@@ -138,6 +138,10 @@ package rv_pkg;
         ALUF_AND = 3'b111
     } funct3_aluop_t;
 
+    typedef enum logic [1:0] {
+        ID_EX, EX_MEM, MEM_WB
+    } forwarde_t;
+
     // pipelining starts
     typedef struct packed {
         logic valid; // we use valid bcoz instrmem is bram so it already 1 cycle delayed
@@ -158,6 +162,8 @@ package rv_pkg;
         logic [31:0] imm;
         logic [31:0] pcplus4;
         logic [31:0] auipc;
+        forwarde_t forwardae;
+        forwarde_t forwardbe;
     } id_ex_t;
 
     typedef struct packed {
@@ -181,10 +187,6 @@ package rv_pkg;
         logic [31:0] pcplus4;
         logic [31:0] auipc;
     } mem_wb_t;
-
-    typedef enum logic [1:0] {
-        ID_EX, EX_MEM, MEM_WB
-    } forwarde_t;
 
     typedef enum logic {
         IDEX_BR, EXMEM_BR
